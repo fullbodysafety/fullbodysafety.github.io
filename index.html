@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Full-Body Dynamic Safety for Robot Manipulators</title>
+<meta name="description" content="3D Poisson Safety Functions for CBF-based safety filters, enabling full-body collision avoidance for robot manipulators in dynamic environments.">
+
+<!--
+  ============================================================
+  HOW TO CUSTOMIZE THIS PAGE
+  ============================================================
+  1. Search for [BRACKETED PLACEHOLDERS] and replace with your
+     paper's real title, authors, affiliations, links and text.
+  2. Put your video files in a folder called "static/videos/"
+     next to this index.html, and update the <source src="..."></source>
+     paths in the <video> tags below (search for "static/videos").
+  3. Put your teaser/poster images in "static/images/" and update
+     the poster="..." attributes. The ambient hero graphic is a GIF
+     at static/images/safety-envelope.gif — swap in your own file
+     there (or rename it and update the src in index.html).
+  4. Update the link buttons in the hero. The "Code" button is
+     currently a faux/disabled placeholder (a <span>, not a link) —
+     once your repo is up, swap it back to:
+       <a class="btn" href="YOUR_REPO_URL" target="_blank" rel="noopener">...Code</a>
+  5. Update the BibTeX block near the bottom.
+  6. Push this whole folder to a GitHub repo and turn on
+     GitHub Pages (Settings -> Pages -> deploy from branch) to
+     get a free hosted URL.
+  ============================================================
+-->
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --bg: #ffffff;
+    --surface: #f7f4f0;
+    --surface-2: #efe9e1;
+    --text: #161412;
+    --text-dim: #6b6660;
+    --accent: #e8630f;
+    --accent-soft: rgba(232,99,15,0.12);
+    --accent-2: #c94f0a;
+    --line: #e3dcd1;
+    --radius: 10px;
+    --maxw: 920px;
+  }
+
+  *{ box-sizing: border-box; }
+  html{ scroll-behavior: smooth; }
+  body{
+    margin:0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a{ color: var(--accent); text-decoration: none; }
+  a:hover{ text-decoration: underline; }
+
+  :focus-visible{
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  h1,h2,h3{
+    font-family: 'Sora', sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    margin: 0;
+  }
+
+  .eyebrow{
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.78rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 0 0 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .eyebrow::before{
+    content: "";
+    width: 22px; height: 1px;
+    background: var(--accent);
+    display: inline-block;
+  }
+
+  .wrap{
+    max-width: var(--maxw);
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  section{ padding: 84px 0; border-bottom: 1px solid var(--line); }
+  section:last-of-type{ border-bottom: none; }
+
+  /* ---------------- HERO ---------------- */
+  .hero{
+    padding: 96px 0 64px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero .wrap{ position: relative; z-index: 2; }
+
+  .hero h1{
+    font-size: clamp(2.1rem, 5vw, 3.4rem);
+    line-height: 1.08;
+    max-width: 760px;
+  }
+
+  .authors{
+    margin-top: 26px;
+    font-size: 1.02rem;
+    color: var(--text);
+  }
+  .authors .name{ font-weight: 500; }
+  .authors .name sup{
+    color: var(--accent);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    margin-left: 1px;
+  }
+  .affil{
+    margin-top: 8px;
+    color: var(--text-dim);
+    font-size: 0.92rem;
+  }
+  .venue{
+    margin-top: 4px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.8rem;
+    color: var(--accent-2);
+    letter-spacing: 0.02em;
+  }
+
+  .link-row{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 34px;
+  }
+  .btn{
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 20px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--text);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.82rem;
+    letter-spacing: 0.02em;
+    transition: border-color .15s ease, transform .15s ease, background .15s ease;
+  }
+  .btn:hover{
+    border-color: var(--accent);
+    background: var(--surface-2);
+    text-decoration: none;
+    transform: translateY(-1px);
+  }
+  .btn.primary{
+    background: var(--accent);
+    color: #ffffff;
+    border-color: var(--accent);
+    font-weight: 600;
+  }
+  .btn.primary:hover{ background: #ff7a24; }
+  .btn svg{ width: 15px; height: 15px; flex: none; }
+
+  .btn-disabled{
+    cursor: default;
+    color: var(--text-dim);
+    opacity: 0.65;
+  }
+  .btn-disabled:hover{
+    border-color: var(--line);
+    background: var(--surface);
+    transform: none;
+  }
+  .btn-disabled .soon{
+    font-size: 0.68rem;
+    color: var(--text-dim);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 1px 7px;
+    margin-left: 2px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  /* signature: safety-envelope visual, ambient behind hero text */
+  .field-viz{
+    position: absolute;
+    top: -6%;
+    right: -4%;
+    width: 480px;
+    height: 480px;
+    z-index: 1;
+    opacity: 0.92;
+    pointer-events: none;
+    object-fit: contain;
+  }
+  @media (max-width: 860px){
+    .field-viz{ display:none; }
+  }
+
+  /* ---------------- TEASER VIDEO ---------------- */
+  .teaser{
+    margin-top: 56px;
+    border-radius: var(--radius);
+    overflow: hidden;
+    border: 1px solid var(--line);
+    background: var(--surface);
+  }
+  .teaser video{ width: 100%; display: block; background: #000; }
+  .teaser .cap{
+    padding: 14px 18px;
+    font-size: 0.86rem;
+    color: var(--text-dim);
+    border-top: 1px solid var(--line);
+  }
+
+  /* ---------------- ABSTRACT ---------------- */
+  .abstract p{
+    font-size: 1.04rem;
+    color: #262420;
+    max-width: 760px;
+  }
+
+  /* ---------------- METHOD DIAGRAM ---------------- */
+  .method-grid{
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 44px;
+    align-items: center;
+  }
+  @media (max-width: 760px){
+    .method-grid{ grid-template-columns: 1fr; }
+  }
+  .method-grid p{ color: #262420; }
+  .diagram{
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px;
+  }
+  .diagram svg{ width: 100%; height: auto; display: block; }
+  .diagram-cap{
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--text-dim);
+    text-align: center;
+    margin-top: 10px;
+    letter-spacing: 0.03em;
+  }
+
+  /* ---------------- RESULTS VIDEO GRID ---------------- */
+  .video-grid{
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+    margin-top: 40px;
+  }
+  @media (max-width: 700px){
+    .video-grid{ grid-template-columns: 1fr; }
+  }
+  .video-card{
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .video-card video{ width: 100%; display: block; background:#000; aspect-ratio: 16/10; }
+  .video-card .label{
+    padding: 12px 16px;
+    font-size: 0.88rem;
+  }
+  .video-card .label .tag{
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--accent);
+    display: block;
+    margin-bottom: 4px;
+    letter-spacing: 0.05em;
+  }
+
+  /* ---------------- BIBTEX ---------------- */
+  .bibtex-box{
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    margin-top: 24px;
+  }
+  .bibtex-box pre{
+    margin: 0;
+    padding: 22px;
+    overflow-x: auto;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.82rem;
+    line-height: 1.6;
+    color: #2b2822;
+  }
+  .copy-btn{
+    position: absolute;
+    top: 12px; right: 12px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    background: var(--surface-2);
+    color: var(--text-dim);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 6px 10px;
+    cursor: pointer;
+  }
+  .copy-btn:hover{ color: var(--text); border-color: var(--accent); }
+
+  /* ---------------- FOOTER ---------------- */
+  footer{
+    padding: 40px 0 60px;
+    text-align: center;
+    color: var(--text-dim);
+    font-size: 0.82rem;
+  }
+  footer a{ color: var(--text-dim); }
+  footer a:hover{ color: var(--accent); }
+</style>
+</head>
+<body>
+
+<!-- ================= HERO ================= -->
+<section class="hero">
+  <img class="field-viz" src="static/images/new_transp.gif" alt="Animated visualization of the full-body safety envelope">
+
+  <div class="wrap">
+    <p class="eyebrow">Manipulator Safety &middot; CBF-Based Filters</p>
+    <h1>Full-Body Dynamic Safety for Robot Manipulators: 3D Poisson Safety Functions for CBF-Based Safety Filters</h1>
+
+    <div class="authors">
+      <span class="name">Meg Wilkinson<sup>1</sup></span>,
+      <span class="name">Gilbert Bahati<sup>1</sup></span>,
+      <span class="name">Ryan Bena<sup>1</sup></span>,
+      <span class="name">Emily Fourney<sup>1</sup></span>,
+      <span class="name">Joel Burdick<sup>1</sup></span>,
+      <span class="name">Aaron Ames<sup>1</sup></span>
+    </div>
+    <div class="affil">
+      <sup>1</sup>California Institute of Technology
+    </div>
+    <div class="venue">Accepted, IROS 2026 &middot; arXiv:2604.21189</div>
+
+    <div class="link-row">
+      <a class="btn primary" href="https://arxiv.org/abs/2604.21189" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2h9l5 5v15H6z"/><path d="M15 2v5h5"/></svg>
+        Paper
+      </a>
+      <span class="btn btn-disabled" aria-disabled="true">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.73.5.5 5.74.5 12.02c0 5.1 3.29 9.42 7.86 10.96.57.1.78-.25.78-.55v-2.1c-3.2.7-3.87-1.36-3.87-1.36-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.72-1.54-2.56-.29-5.25-1.28-5.25-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.79 0c2.2-1.5 3.17-1.18 3.17-1.18.64 1.6.24 2.77.12 3.06.74.81 1.18 1.84 1.18 3.1 0 4.43-2.7 5.4-5.27 5.69.42.36.78 1.07.78 2.16v3.2c0 .3.21.66.79.55A10.52 10.52 0 0 0 23.5 12C23.5 5.74 18.27.5 12 .5z"/></svg>
+        Code
+        <span class="soon">soon</span>
+      </span>
+    </div>
+
+    <!-- TEASER VIDEO: replace src below with your own file -->
+    <div class="teaser">
+      <video controls autoplay loop muted playsinline poster="static/images/teaser_poster.jpg">
+        <source src="static/videos/iros_video_2.mp4" type="video/mp4">
+        Your browser does not support the video tag.
+      </video>
+      <div class="cap">IROS 2026 submission video.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ABSTRACT ================= -->
+<section class="abstract">
+  <div class="wrap">
+    <p class="eyebrow">Abstract</p>
+    <p>
+      Collision avoidance for robotic manipulators requires enforcing full-body
+      safety constraints in high-dimensional configuration spaces. Control
+      Barrier Function (CBF) based safety filters have proven effective in
+      enabling safe behaviors, but enforcing the high number of constraints
+      needed for safe manipulation leads to theoretic and computational
+      challenges. This work presents a framework for full-body collision
+      avoidance for manipulators in dynamic environments by leveraging 3D
+      Poisson Safety Functions (PSFs). In particular, given environmental
+      occupancy data, we sample the manipulator surface at a prescribed
+      resolution and shrink free space via a Pontryagin difference according
+      to this resolution. On this buffered domain, we synthesize a globally
+      smooth CBF by solving Poisson's equation, yielding a single safety
+      function for the entire environment. This safety function, evaluated
+      at each sampled point, yields task-space CBF constraints enforced by a
+      real-time safety filter via a multi-constraint quadratic program. We
+      prove that keeping the sample points safe in the buffered region
+      guarantees collision avoidance for the entire continuous robot surface.
+      The framework is validated on a 7-degree-of-freedom manipulator in
+      dynamic environments.
+    </p>
+  </div>
+</section>
+
+<!-- ================= METHOD ================= -->
+<section class="method">
+  <div class="wrap">
+    <p class="eyebrow">Method</p>
+    <div class="method-grid">
+      <div>
+        <h2 style="font-size:1.5rem; margin-bottom:14px;">3D Poisson Safety Functions</h2>
+        <p>
+          The manipulator surface is sampled at a fixed resolution, and free
+          space is shrunk by a Pontryagin difference matched to that
+          resolution. Solving Poisson's equation over this buffered domain
+          yields one globally smooth safety function for the whole
+          environment. Evaluated at each sampled surface point, it produces
+          task-space CBF constraints that a real-time multi-constraint QP
+          safety filter enforces, guaranteeing collision avoidance for the
+          entire continuous robot surface.
+        </p>
+      </div>
+      <div class="diagram">
+        <img src="static/images/pipeline_figure.png" alt="Pipeline figure" style="max-width:100%; display:block;">
+        <div class="diagram-cap">FIG.&nbsp;1 — pipeline overview</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= VIDEO RESULTS ================= -->
+<section class="results">
+  <div class="wrap">
+    <p class="eyebrow">More Examples</p>
+    <h2 style="font-size:1.6rem;">Additional Footage</h2>
+    <p style="color:#6b6660; max-width:640px; margin-top:10px;">
+      More clips of the manipulator running the safety filter across different
+      scenes and obstacle configurations.
+    </p>
+
+    <div class="video-grid">
+      <div class="video-card">
+        <video controls muted loop playsinline>
+          <source src="static/videos/split.mp4" type="video/mp4">
+        </video>
+        <div class="label"><span class="tag">Scene 01</span>[Caption for this clip]</div>
+      </div>
+      <div class="video-card">
+        <video controls muted loop playsinline>
+          <source src="static/videos/PXL_20260304_202941113.mp4" type="video/mp4">
+        </video>
+        <div class="label"><span class="tag">Scene 02</span>[Caption for this clip]</div>
+      </div>
+      <div class="video-card">
+        <video controls muted loop playsinline>
+          <source src="static/videos/just_ur10.mp4" type="video/mp4">
+        </video>
+        <div class="label"><span class="tag">Scene 03</span>[Caption for this clip]</div>
+      </div>
+      <div class="video-card">
+        <video controls muted loop playsinline>
+          <source src="static/videos/spin.mp4" type="video/mp4">
+        </video>
+        <div class="label"><span class="tag">Scene 04</span>[Caption for this clip]</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= BIBTEX ================= -->
+<section class="bibtex">
+  <div class="wrap">
+    <p class="eyebrow">Citation</p>
+    <div class="bibtex-box">
+      <button class="copy-btn" onclick="copyBib()">Copy</button>
+      <pre id="bibtex-text">@inproceedings{wilkinson2026fullbody,
+  title     = {Full-Body Dynamic Safety for Robot Manipulators:
+               3D Poisson Safety Functions for CBF-Based Safety Filters},
+  author    = {Wilkinson, Meg and Bahati, Gilbert and Bena, Ryan and
+               Fourney, Emily and Burdick, Joel and Ames, Aaron},
+  booktitle = {IEEE/RSJ International Conference on Intelligent Robots
+               and Systems (IROS)},
+  year      = {2026}
+}</pre>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p>This research was supported by The Dow Chemical Company through project \#227027AW.</p>
+    <p style="margin-top:6px;">
+      Page design adapted from the
+      <a href="https://nerfies.github.io/" target="_blank" rel="noopener">Nerfies</a>
+      project page template.
+    </p>
+  </div>
+</footer>
+
+<script>
+  function copyBib(){
+    const text = document.getElementById('bibtex-text').innerText;
+    navigator.clipboard.writeText(text).then(() => {
+      const btn = document.querySelector('.copy-btn');
+      const old = btn.textContent;
+      btn.textContent = 'Copied';
+      setTimeout(() => btn.textContent = old, 1500);
+    });
+  }
+</script>
+
+</body>
+</html>
