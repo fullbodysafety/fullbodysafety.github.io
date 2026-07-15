@@ -343,7 +343,7 @@
   <img class="field-viz" src="static/images/new_transp.gif" alt="Animated visualization of the full-body safety envelope">
 
   <div class="wrap">
-    <p class="eyebrow">Manipulator Safety &middot; CBF-Based Filters</p>
+    <p class="eyebrow">Manipulator Safety &middot; CBF Safety Filters</p>
     <h1>Full-Body Dynamic Safety for Robot Manipulators: 3D Poisson Safety Functions for CBF-Based Safety Filters</h1>
 
     <div class="authors">
@@ -351,11 +351,11 @@
       <span class="name">Gilbert Bahati <sup>2</sup></span>,
       <span class="name">Ryan Bena <sup>2</sup></span>,
       <span class="name">Emily Fourney <sup>1</sup></span>,
-      <span class="name">Joel Burdick <sup>1</sup><sup>2 </sup></span>,
-      <span class="name">Aaron Ames <sup>1</sup><sup>2</sup></span>
+      <span class="name">Joel Burdick <sup>1,</sup><sup>2 </sup></span>,
+      <span class="name">Aaron Ames <sup>1,</sup><sup>2</sup></span>
     </div>
     <div class="affil">
-     <sup>1</sup>Department of Control and Dynamical Systems, California Institute of Technology. 
+     <sup>1</sup>Department of Control and Dynamical Systems, California Institute of Technology. <br>
      <sup>2</sup>Department of Mechanical and Civil Engineering, California Institute of Technology.
     </div>
     <div class="venue">Accepted, IROS 2026 &middot; arXiv:2604.21189</div>
@@ -431,7 +431,7 @@
       </div>
       <div class="diagram">
         <img src="static/images/pipeline_figure.png" alt="Pipeline figure" style="max-width:100%; display:block;">
-        <div class="diagram-cap">FIG.&nbsp;1 — pipeline overview</div>
+        <div class="diagram-cap"> Safety filter architecture: from occupany maps to task-space constraints.</div>
       </div>
     </div>
   </div>
@@ -441,10 +441,9 @@
 <section class="results">
   <div class="wrap">
     <p class="eyebrow">Hardware Results</p>
-    <h2 style="font-size:1.6rem;">Additional Footage</h2>
+    <h2 style="font-size:1.6rem;">Video Demonstrations</h2>
     <p style="color:#6b6660; max-width:640px; margin-top:10px;">
-      Examples ofthe manipulator running the poisson safety filter across different
-      scenes and dyanmic obstacle trajectories
+      Examples of the manipulator running the Poisson safety filter across different scenes and dynamic obstacle trajectories. Here the UR10 serves as the dynamic obstacle: it broadcasts its joint state at 100Hz, but its future trajectory is unknown to the FR3.
     </p>
 
     <div class="video-grid">
@@ -497,7 +496,7 @@
 
 <footer>
   <div class="wrap">
-    <p>This research was supported by The Dow Chemical Company through project \#227027AW.</p>
+    <p>This research was supported by The Dow Chemical Company through project #227027AW.</p>
     <p style="margin-top:6px;">
       Page design adapted from the
       <a href="https://nerfies.github.io/" target="_blank" rel="noopener">Nerfies</a>
