@@ -427,10 +427,15 @@
       <div>
         <h2 style="font-size:1.5rem; margin-bottom:14px;">3D Poisson Safety Functions</h2>
         <p>
-          The manipulator surface is sampled at a fixed resolution, and free
-          space is shrunk by a Pontryagin difference matched to that
+          Poisson Safety Functions (PSFs) are a method for synthesising
+          globally smooth Control Barrier Functions (CBFs) for robotic manipulators directly 
+          from perception data.
+
+          First, an occupancy map of the environment is constructed from sensor data.
+          The manipulator surface is sampled at a fixed resolution, and free space
+          space of the occupancy map is shrunk by a Pontryagin difference matched to that
           resolution. Solving Poisson's equation over this buffered domain
-          yields one globally smooth safety function for the whole
+          yields one globally smooth PSF for the whole
           environment. Evaluated at each sampled surface point, it produces
           task-space CBF constraints that a real-time multi-constraint QP
           safety filter enforces, guaranteeing collision avoidance for the
@@ -451,7 +456,7 @@
     <p class="eyebrow">Hardware Results</p>
     <h2 style="font-size:1.6rem;">Video Demonstrations</h2>
     <p style="color:#6b6660; max-width:640px; margin-top:10px;">
-      Examples of the manipulator running the Poisson safety filter across different scenes and dynamic obstacle trajectories. Here the UR10 serves as the dynamic obstacle: it broadcasts its joint state at 100Hz, but its future trajectory is unknown to the FR3.
+      Examples of the manipulator running the Poisson safety filter across different scenes and dynamic obstacle trajectories. Here the UR10 serves as the dynamic obstacle: it broadcasts its joint state at 100Hz, but its future trajectory is unknown to the FR3. All videos are at 1x speed, and the FR3 is running the safety filter at 100Hz. All videos are at 1x speed.
     </p>
 
     <div class="video-grid">
